@@ -1,107 +1,134 @@
-# Python Calculator Project with GitHub Actions and Docker
+# Python DevSecOps Pipeline
 
-This project demonstrates a simple calculator application built with Python and automated using GitHub Actions for CI/CD. The calculator supports basic operations such as addition, subtraction, multiplication, division, and calculating the average of a list. It is also containerized with Docker for easy deployment.
+[![Build, Analyze, and Docker Push](https://github.com/BorchaniSalma/Calculatrice/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/BorchaniSalma/Calculatrice/actions/workflows/ci.yml)
+[![Run Tests](https://github.com/BorchaniSalma/Calculatrice/actions/workflows/test.yml/badge.svg)](https://github.com/BorchaniSalma/Calculatrice/actions/workflows/test.yml)
+![Python 3.13](https://img.shields.io/badge/python-3.13-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+<!-- TODO(Salma): the SonarCloud project BorchaniSalma_Calculatrice currently returns "Project not found". Once it is public on sonarcloud.io, uncomment these badges:
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=BorchaniSalma_Calculatrice&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=BorchaniSalma_Calculatrice)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=BorchaniSalma_Calculatrice&metric=coverage)](https://sonarcloud.io/summary/new_code?id=BorchaniSalma_Calculatrice)
+-->
+
+This is a template CI/CD pipeline with security checks for a Python project. Every push runs the tests with coverage, a SonarCloud quality-gate analysis and a Trivy image scan, then publishes a Docker image. Snyk watches the dependencies.
+
+The application it ships is deliberately small: a calculator package (`calculatrice`). The pipeline is the point of the project, and you can reuse it for any Python package.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    dev[Developer] -->|pull request| test
+    dev -->|push to master| ci
+
+    subgraph test["test.yml (pull requests)"]
+        t1[pytest + coverage]
+    end
+
+    subgraph ci["ci.yml (push to master)"]
+        c1[pytest + coverage.xml] --> c2[SonarCloud analysis]
+        c2 --> c3[docker build]
+        c3 --> c4[Trivy scan<br/>HIGH / CRITICAL]
+        c4 --> c5[docker push]
+    end
+
+    c5 --> hub[(Docker Hub<br/>python-github-actions:latest)]
+    snyk[Snyk] -. fix pull requests<br/>for requirements.txt .-> dev
+```
 
 ## Features
 
-- **Calculator Operations**: Perform addition, subtraction, multiplication, division, and calculate the average of a list of numbers.
-- **Automated Testing**: Uses PyTest to run unit tests on every pull request to ensure code quality.
-- **Docker Containerization**: The application is built and published as a Docker image using GitHub Actions.
-- **CI/CD with GitHub Actions**: Automatically builds and pushes Docker images on push to the `main` branch and runs tests on every pull request.
+- **Tests with coverage on every change:** pytest with `pytest-cov` covers unit tests per module and integration tests across modules. Coverage is written to `coverage.xml` with paths relative to the repo root, so SonarCloud can match them to the sources.
+- **Static analysis:** a SonarCloud scan (`sonar-project.properties`) imports the coverage report.
+- **Container scanning:** Trivy scans the built image for HIGH and CRITICAL vulnerabilities before it is pushed.
+- **Dependency scanning:** Snyk monitors `requirements.txt` and opens fix pull requests (the `zipp` pin in `requirements.txt` came from one of them).
+- **Docker image:** the image is built from `python:3.13-slim` and pushed to Docker Hub as `<DOCKER_USERNAME>/python-github-actions:latest`. Running the image runs the test suite.
 
-## Project Structure
+## Tech stack
+
+Python 3.13 · pytest · pytest-cov / coverage.py · GitHub Actions · SonarCloud · Trivy · Snyk · Docker / Docker Hub
+
+## Results
+
+<!-- TODO(Salma): add a screenshot of a green ci.yml run and of the SonarCloud quality gate (e.g. docs/ci-run.png, docs/sonarcloud.png) -->
+
+## How to run
+
+### Locally
+
+```bash
+git clone https://github.com/BorchaniSalma/Calculatrice.git
+cd Calculatrice
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+pytest --cov=calculatrice --cov-report=term-missing --cov-report=xml
+```
+
+Use the package from Python:
+
+```python
+from calculatrice.main import Calculator
+from calculatrice.scientific import Scientific
+from calculatrice.statistics import Statistics
+
+Calculator().divide(10, 4)          # 2.5
+Scientific().logarithm(8, base=2)   # 3.0
+Statistics().median([1, 2, 3, 4])   # 2.5
+```
+
+### With Docker
+
+```bash
+docker build -t python-github-actions .
+docker run --rm python-github-actions     # runs the test suite inside the image
+```
+
+### In GitHub Actions
+
+| Workflow | Trigger | Steps |
+|---|---|---|
+| [`test.yml`](.github/workflows/test.yml) | pull request to `master` | install, then pytest with coverage |
+| [`ci.yml`](.github/workflows/ci.yml) | push to `master` | pytest with coverage, SonarCloud scan, docker build, Trivy scan, docker push, upload of README as an artifact |
+
+To use the pipeline in your own repository, add these secrets in **Settings → Secrets and variables → Actions**:
+
+| Secret | Used for |
+|---|---|
+| `SONAR_TOKEN` | SonarCloud analysis token |
+| `SONAR_HOST_URL` | `https://sonarcloud.io` (or your SonarQube server) |
+| `DOCKER_USERNAME` | Docker Hub user and image namespace |
+| `DOCKER_PASSWORD` | Docker Hub access token |
+
+Then update `sonar.projectKey` and `sonar.organization` in `sonar-project.properties`.
+
+## Project structure
 
 ```
-Calculatrice/
-│
-├── calculatrice/                # Directory for the main module
-│   └── main.py                  # Main Python file containing the Calculator class
-├── requirements.txt             # Python dependencies
-├── tests/                       # Directory for unit tests
-│   └── test_main.py             # Unit tests for the Calculator class
-└── .github/                     # Directory for GitHub Actions workflows
-    └── workflows/
-        ├── docker-build.yml     # GitHub Actions workflow for building and pushing Docker images
-        └── test.yml             # GitHub Actions workflow for running tests on pull requests
+├── calculatrice/
+│   ├── main.py              # Calculator: add, subtract, multiply, divide, average
+│   ├── scientific.py        # Scientific: power, logarithm
+│   └── statistics.py        # Statistics: median, standard deviation
+├── tests/                   # unit tests per module + integration tests
+├── .github/workflows/
+│   ├── ci.yml               # test → SonarCloud → build → Trivy → push
+│   └── test.yml             # tests on pull requests
+├── Dockerfile
+├── sonar-project.properties
+├── pyproject.toml           # pytest configuration
+├── .coveragerc              # coverage source + relative paths
+└── requirements.txt
 ```
 
-## Getting Started
+## What I'd do next
 
-### Prerequisites
+- Make the Trivy step fail the build on HIGH/CRITICAL findings (`exit-code: 1`) and upload its SARIF report to GitHub code scanning.
+- Tag images with the commit SHA as well as `latest`, and push only when the SonarCloud quality gate passes.
+- Run Snyk (or `pip-audit`) as a workflow step, so the dependency scan also runs on pull requests.
 
-- Python 3.9 or later
-- Docker installed on your machine
-- A Docker Hub account
-- GitHub repository with `DOCKER_USERNAME` and `DOCKER_PASSWORD` set as secrets
+## Credits
 
-### Setting Up the Project
+Built with Ali Doggaz, who set up the pytest and coverage configuration and the first version of the CI pipeline. <!-- TODO(Salma): confirm Ali's role and add a link to Ali's GitHub profile -->
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/BorchaniSalma/Calculatrice.git
-   cd Calculatrice
-   ```
+## License
 
-2. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Run the Application**:
-   ```bash
-   python calculatrice/main.py
-   ```
-
-4. **Run Tests Locally**:
-   ```bash
-   pytest tests
-   ```
-
-### Docker Usage
-
-1. **Build the Docker Image**:
-   ```bash
-   docker build -t docker-username/python-github-actions:latest .
-   ```
-
-2. **Run the Docker Container**:
-   ```bash
-   docker run -it  docker-password/python-github-actions:latest
-   ```
-
-3. **Push the Docker Image to Docker Hub**:
-   Make sure you are logged in to Docker:
-   ```bash
-   docker login -u docker-username -p docker-password
-   docker push docker-username/python-github-actions:latest
-   ```
-
-### GitHub Actions
-
-The project uses GitHub Actions for CI/CD. Below are the workflows used:
-
-- **`docker-build.yml`**: This workflow builds and pushes the Docker image to Docker Hub whenever there is a push to the `main` branch.
-- **`test.yml`**: This workflow runs unit tests using `pytest` whenever a pull request is created.
-
-### Setting Up GitHub Secrets
-
-To allow GitHub Actions to push Docker images to Docker Hub, set the following secrets in your GitHub repository:
-
-1. Go to **Settings** > **Secrets and variables** > **Actions**.
-2. Click **New repository secret**.
-3. Add the following secrets:
-   - **`DOCKER_USERNAME`**: Your Docker Hub username.
-   - **`DOCKER_PASSWORD`**: Your Docker Hub password or access token.
-
-### CI/CD Workflows
-
-1. **Docker Build and Push**:
-   - Automatically triggered on every push to the `master` branch.
-   - Builds a Docker image from the `Dockerfile` and pushes it to Docker Hub.
-   - Workflow file: `.github/workflows/docker-build.yml`.
-
-2. **Run Tests**:
-   - Automatically triggered on every pull request to the `master` branch.
-   - Runs tests using `pytest` to validate the functionality of the code.
-   - Workflow file: `.github/workflows/test.yml`.
-
+[MIT](LICENSE)
