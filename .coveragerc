@@ -1,2 +1,4 @@
 [run]
 source = calculatrice
+# Write paths relative to the repo root so SonarCloud can match them to the sources
+relative_files = True

@@ -29,18 +29,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # Run tests with coverage using setup.py
+      # Run tests with coverage (writes coverage.xml with relative paths for SonarCloud)
       - name: Run tests with coverage
-        run: |
-          coverage run --append --source=calculatrice setup.py test
-          coverage xml -o coverage.xml
-          coverage report
-
-      # Fix coverage paths and print for debugging
-      - name: Fix coverage paths
-        run: |
-          sed -i 's|/home/runner/work/Calculatrice/Calculatrice/||g' coverage.xml
-          cat coverage.xml
+        run: pytest --cov=calculatrice --cov-report=term-missing --cov-report=xml
 
       # SonarCloud analysis with coverage report
       - name: SonarCloud Scan
