@@ -1,10 +1,10 @@
 import math
-from typing import List
+
 
 class Statistics:
     """A module for advanced statistical operations."""
 
-    def median(self, numbers: List[float]) -> float:
+    def median(self, numbers: list[float]) -> float:
         """Calculates the median of a list of numbers."""
         if not numbers:
             raise ValueError("Cannot calculate the median of an empty list.")
@@ -14,7 +14,7 @@ class Statistics:
             return (sorted_numbers[mid - 1] + sorted_numbers[mid]) / 2
         return sorted_numbers[mid]
 
-    def standard_deviation(self, numbers: List[float]) -> float:
+    def standard_deviation(self, numbers: list[float]) -> float:
         """Calculates the standard deviation of a list of numbers."""
         if not numbers:
             raise ValueError("Cannot calculate standard deviation of an empty list.")

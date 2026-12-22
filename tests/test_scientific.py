@@ -1,11 +1,10 @@
-import pytest
 import math
 import unittest
+
 from calculatrice.scientific import Scientific
 
 
 class TestScientificCalculator(unittest.TestCase):
-
     def test_power(self):
         calc = Scientific()
         # Valid cases

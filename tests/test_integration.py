@@ -1,8 +1,8 @@
+import pytest
+
+from calculatrice.main import Calculator
 from calculatrice.scientific import Scientific
 from calculatrice.statistics import Statistics
-from calculatrice.main import Calculator
-import pytest
-import os
 
 
 @pytest.fixture
@@ -30,9 +30,7 @@ def test_integration_calculator_and_statistics(calc, stats):
     assert median == 30
 
     stdev = stats.standard_deviation(numbers)
-    assert (
-        pytest.approx(stdev, 0.01) == 14.14
-    )  # Approximation for floating-point precision
+    assert pytest.approx(stdev, 0.01) == 14.14  # Approximation for floating-point precision
 
 
 def test_integration_calculator_and_scientific(calc, sci):
@@ -42,9 +40,7 @@ def test_integration_calculator_and_scientific(calc, sci):
     assert power_result == 144
 
     log_result = sci.logarithm(power_result)
-    assert (
-        pytest.approx(log_result, 0.01) == 2.16
-    )  # Approximation for floating-point precision
+    assert pytest.approx(log_result, 0.01) == 2.16  # Approximation for floating-point precision
 
 
 def test_combined_operations(calc, stats, sci):

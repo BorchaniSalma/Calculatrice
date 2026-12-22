@@ -1,14 +1,12 @@
-import unittest
-import pytest
 import math
-import calculatrice.main
-import calculatrice.scientific
-import calculatrice.statistics
+import unittest
+
+import pytest
+
 from calculatrice.statistics import Statistics
 
 
 class TestStatisticsCalculator(unittest.TestCase):
-
     def test_median(self):
         calc = Statistics()
         # Valid cases
@@ -23,10 +21,10 @@ class TestStatisticsCalculator(unittest.TestCase):
     def test_standard_deviation(self):
         calc = Statistics()
         # Valid cases
-        assert math.isclose(calc.standard_deviation(
-            [1, 2, 3, 4, 5]), 1.4142135623730951, rel_tol=1e-9)
-        assert math.isclose(calc.standard_deviation(
-            [10, 20, 30]), 8.16496580927726, rel_tol=1e-9)
+        assert math.isclose(
+            calc.standard_deviation([1, 2, 3, 4, 5]), 1.4142135623730951, rel_tol=1e-9
+        )
+        assert math.isclose(calc.standard_deviation([10, 20, 30]), 8.16496580927726, rel_tol=1e-9)
 
         # Edge cases
         with pytest.raises(ValueError):

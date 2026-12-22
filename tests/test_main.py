@@ -1,4 +1,5 @@
 import unittest
+
 from calculatrice.main import Calculator
 
 
@@ -22,16 +23,14 @@ class TestCalculator(unittest.TestCase):
         self.assertEqual(self.calc.subtract(10, 4), 6)
         self.assertEqual(self.calc.subtract(0, 5), -5)
         self.assertEqual(self.calc.subtract(-1, -1), 0)
-        self.assertAlmostEqual(self.calc.subtract(
-            2.5, 1.0), 1.5)  # Testing with float numbers
+        self.assertAlmostEqual(self.calc.subtract(2.5, 1.0), 1.5)  # Testing with float numbers
 
     def test_multiply(self):
         """Test the multiply method."""
         self.assertEqual(self.calc.multiply(3, 3), 9)
         self.assertEqual(self.calc.multiply(0, 100), 0)
         self.assertEqual(self.calc.multiply(-2, 5), -10)
-        self.assertAlmostEqual(self.calc.multiply(
-            1.5, 2.0), 3.0)  # Testing with float numbers
+        self.assertAlmostEqual(self.calc.multiply(1.5, 2.0), 3.0)  # Testing with float numbers
 
     def test_divide(self):
         """Test the divide method."""
@@ -57,13 +56,11 @@ class TestCalculator(unittest.TestCase):
 
         with self.assertRaises(ValueError) as cm:
             self.calc.average([])
-        self.assertEqual(str(cm.exception),
-                         "Cannot calculate the average of an empty list.")
+        self.assertEqual(str(cm.exception), "Cannot calculate the average of an empty list.")
 
         # Average of zeros should be zero
         self.assertEqual(self.calc.average([0, 0, 0]), 0)
-        self.assertEqual(self.calc.average(
-            [1000000, 2000000, 3000000]), 2000000)  # Large numbers
+        self.assertEqual(self.calc.average([1000000, 2000000, 3000000]), 2000000)  # Large numbers
 
 
 if __name__ == "__main__":

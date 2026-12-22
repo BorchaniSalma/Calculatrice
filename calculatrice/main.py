@@ -1,5 +1,4 @@
 import logging
-from typing import List
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -38,7 +37,7 @@ class Calculator:
         logger.info(f"Dividing {a} / {b} = {result}")
         return result
 
-    def average(self, numbers: List[float]) -> float:
+    def average(self, numbers: list[float]) -> float:
         """Returns the average of a list of numbers."""
         if not numbers:
             logger.warning("The list is empty. Cannot calculate the average.")
