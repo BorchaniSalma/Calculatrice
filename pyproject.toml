@@ -1,3 +1,37 @@
+[project]
+name = "calculatrice"
+version = "1.0.0"
+description = "Small calculator package used to demonstrate a DevSecOps CI/CD pipeline"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+test = [
+    "pytest==8.3.4",
+    "pytest-cov==6.0.0",
+    "coverage==7.6.10",
+]
+dev = [
+    { include-group = "test" },
+    "ruff==0.17.8",
+    "pre-commit==4.7.0",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+# not directly required, pinned by Snyk to avoid a vulnerability
+constraint-dependencies = ["zipp>=3.19.1"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
